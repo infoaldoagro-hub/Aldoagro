@@ -56,6 +56,12 @@
   .eyebrow{ display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--verde-oscuro); background:var(--verde-claro); padding:6px 14px; border-radius:100px; margin-bottom:20px; }
   .hero h1{ font-size:clamp(32px, 5vw, 52px); font-weight:700; line-height:1.08; letter-spacing:-.01em; margin-bottom:20px; }
   .hero h1 span{ color:var(--verde); }
+  @media(max-width:640px){
+    .hero{ padding:44px 24px 56px; }
+    .hero h1{ font-size:27px; line-height:1.2; letter-spacing:0; text-transform:lowercase; margin-bottom:16px; text-wrap:balance; }
+    .hero h1::first-letter{ text-transform:uppercase; }
+    .hero p{ font-size:16px; margin-bottom:24px; }
+  }
   .hero p{ font-size:18px; color:var(--gris); max-width:480px; margin-bottom:32px; }
   .hero-actions{ display:flex; gap:14px; flex-wrap:wrap; }
   .hero-visual{ position:relative; border-radius:20px; overflow:hidden; aspect-ratio:4/3; box-shadow:0 30px 60px -20px rgba(17,92,60,.35); }
