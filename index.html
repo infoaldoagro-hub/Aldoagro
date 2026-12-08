@@ -50,21 +50,20 @@
   .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 8px 20px rgba(27,138,90,.3); }
   .btn-outline{ border:1.5px solid var(--azul); color:var(--azul-oscuro); }
   .btn-outline:hover{ background:var(--azul-claro); }
-  .hero{ position:relative; padding:88px 24px 96px; overflow:hidden; background: radial-gradient(circle at 15% 20%, rgba(46,134,171,.10), transparent 45%), radial-gradient(circle at 85% 0%, rgba(27,138,90,.12), transparent 50%); }
-  .hero-inner{ max-width:1120px; margin:0 auto; display:grid; gap:48px; align-items:center; }
-  @media(min-width:900px){ .hero-inner{ grid-template-columns:1.1fr 1fr; } }
+  .hero{ position:relative; padding:48px 0 64px; overflow:hidden; background: radial-gradient(circle at 15% 20%, rgba(46,134,171,.10), transparent 45%), radial-gradient(circle at 85% 0%, rgba(27,138,90,.12), transparent 50%); }
+  .hero-inner{ max-width:1120px; margin:0 auto; padding:0 24px; display:grid; gap:40px; align-items:center; }
+  @media(min-width:900px){ .hero-inner{ grid-template-columns:1fr 1fr; } }
   .eyebrow{ display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--verde-oscuro); background:var(--verde-claro); padding:6px 14px; border-radius:100px; margin-bottom:20px; }
-  .hero h1{ font-size:clamp(32px, 5vw, 52px); font-weight:700; line-height:1.08; letter-spacing:-.01em; margin-bottom:20px; }
+  .hero h1{ font-size:clamp(28px, 3.6vw, 44px); font-weight:700; line-height:1.15; letter-spacing:-.015em; margin-bottom:18px; text-wrap:balance; }
   .hero h1 span{ color:var(--verde); }
   @media(max-width:640px){
-    .hero{ padding:44px 24px 56px; }
-    .hero h1{ font-size:27px; line-height:1.2; letter-spacing:0; text-transform:lowercase; margin-bottom:16px; text-wrap:balance; }
-    .hero h1::first-letter{ text-transform:uppercase; }
+    .hero{ padding:32px 0 48px; }
+    .hero h1{ font-size:27px; line-height:1.2; letter-spacing:0; margin-bottom:16px; }
     .hero p{ font-size:16px; margin-bottom:24px; }
   }
-  .hero p{ font-size:18px; color:var(--gris); max-width:480px; margin-bottom:32px; }
+  .hero p{ font-size:17px; color:var(--gris); max-width:480px; margin-bottom:28px; }
   .hero-actions{ display:flex; gap:14px; flex-wrap:wrap; }
-  .hero-visual{ position:relative; border-radius:20px; overflow:hidden; aspect-ratio:4/3; box-shadow:0 30px 60px -20px rgba(17,92,60,.35); }
+  .hero-visual{ position:relative; border-radius:20px; overflow:hidden; aspect-ratio:16/9; box-shadow:0 24px 48px -20px rgba(17,92,60,.35); }
   .hero-visual video, .hero-visual img{ width:100%; height:100%; object-fit:cover; }
   .hero-visual::after{ content:''; position:absolute; inset:0; background:linear-gradient(180deg, rgba(17,38,31,0) 40%, rgba(17,38,31,.55) 100%); }
   .hero-badge{ position:absolute; bottom:16px; left:16px; right:16px; background:rgba(251,253,252,.94); backdrop-filter:blur(6px); border-radius:12px; padding:14px 16px; display:flex; gap:12px; align-items:center; border:1px solid var(--borde); }
@@ -222,10 +221,20 @@
   .navbar li:hover .dropdown{ display:block; }
   .dropdown a{ display:block; padding:12px 18px; color:var(--tinta); font-size:14px; }
   .dropdown a:hover{ background:var(--verde-claro); }
-  .search-full{ width:100%; background:var(--verde-claro); border-bottom:1px solid var(--borde); }
-  .search-full form{ max-width:1120px; margin:0 auto; display:flex; padding:12px 24px; }
-  .search-full input{ flex:1; border:1px solid var(--borde); border-radius:8px 0 0 8px; padding:12px 16px; font-family:inherit; font-size:14px; outline:none; background:#fff; color:var(--tinta); color-scheme:light; }
-  .search-full button{ border:none; background:var(--verde); color:#fff; padding:0 22px; border-radius:0 8px 8px 0; cursor:pointer; font-size:16px; }
+  .topbar-logo{ order:1; }
+  .topbar-actions{ order:3; }
+  .topbar-search{ order:2; position:relative; flex:1 1 280px; max-width:460px; margin:0 8px; }
+  .topbar-search input{ width:100%; height:44px; border:1px solid var(--borde); border-radius:999px; padding:0 52px 0 20px; font-family:inherit; font-size:14.5px; outline:none; background:var(--verde-claro); color:var(--tinta); color-scheme:light; transition:border-color .2s, background .2s; }
+  .topbar-search input::placeholder{ color:var(--gris); }
+  .topbar-search input:focus{ border-color:var(--verde); background:#fff; }
+  .topbar-search button{ position:absolute; right:5px; top:5px; width:34px; height:34px; border:none; border-radius:50%; background:var(--verde); color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; }
+  .topbar-search button svg{ width:16px; height:16px; }
+  @media(max-width:819px){ .topbar-search{ order:3; flex-basis:100%; max-width:none; margin:0; } .topbar-actions{ order:2; } }
+  .cats{ max-width:1120px; margin:0 auto; padding:8px 24px 56px; display:grid; grid-template-columns:repeat(3,1fr); gap:24px 12px; list-style:none; }
+  @media(min-width:720px){ .cats{ grid-template-columns:repeat(6,1fr); } }
+  .cats a{ display:flex; flex-direction:column; align-items:center; gap:12px; font-weight:600; font-size:14px; text-align:center; color:var(--verde-oscuro); }
+  .cats img{ width:100%; height:auto; max-width:120px; aspect-ratio:1/1; border-radius:50%; object-fit:cover; border:1px solid var(--borde); box-shadow:0 6px 16px -8px rgba(17,92,60,.3); transition:transform .25s, box-shadow .25s; background:#fff; }
+  .cats a:hover img{ transform:translateY(-4px); box-shadow:0 14px 24px -10px rgba(17,92,60,.4); }
   .navbar{ display:none; }
   @media(min-width:820px){ .navbar{ display:block; } }
   .mobile-controls{ display:flex; }
@@ -322,6 +331,10 @@
 <header>
   <div class="topbar">
     <a href="index.html" class="topbar-logo"><img width="423" height="109" src="imagenes/logo.webp" alt="ALDOAGRO"></a>
+    <form class="topbar-search" role="search" onsubmit="event.preventDefault(); const q=this.q.value.trim(); window.location.href = 'repuestos.html' + (q ? ('?q=' + encodeURIComponent(q)) : '');">
+      <input type="text" name="q" placeholder="Buscar producto o repuesto..." aria-label="Buscar producto o repuesto">
+      <button type="submit" aria-label="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+    </form>
     <div class="topbar-actions">
       <a href="https://wa.me/34722193780" target="_blank" class="whatsapp-link">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.1-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.4-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.8 1-.1.2-.3.2-.5.1-1.3-.7-2.2-1.2-3.1-2.7-.2-.4.2-.4.6-1.2.1-.1 0-.3 0-.4-.1-.1-.5-1.3-.7-1.7-.2-.5-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3 1 2.5c.1.1 1.7 2.6 4.1 3.6.6.2 1 .4 1.4.5.6.2 1.1.1 1.5.1.5-.1 1.4-.6 1.6-1.1.2-.5.2-1 .1-1.1-.1-.1-.2-.1-.4-.2z"/></svg>
@@ -376,20 +389,14 @@
       </li>
     </ul>
   </nav>
-  <div class="search-full">
-    <form onsubmit="event.preventDefault(); const q=this.q.value.trim(); window.location.href = 'repuestos.html' + (q ? ('?q=' + encodeURIComponent(q)) : '');">
-      <input type="text" name="q" placeholder="Buscar producto o repuesto..." aria-label="Buscar producto o repuesto">
-      <button type="submit" aria-label="Buscar">🔍</button>
-    </form>
-  </div>
 </header>
 <main>
 
 <section class="hero">
   <div class="hero-inner">
     <div>
-      <span class="eyebrow">● REPUESTOS PARA MAQUINARIAS AGRICOLAS Y INDUSTRIAL</span>
-      <h1><span>EL ALIADO CORRECTO</span> EN LA COMPRA DE REPUESTOS, MAQUINARIAS Y SERVICIOS, CUANDO NECESITES.</h1>
+      <span class="eyebrow">● Repuestos para maquinaria agrícola e industrial</span>
+      <h1><span>El aliado correcto</span> en la compra de repuestos, maquinarias y servicios, cuando necesites.</h1>
       <p>En ALDOAGRO vendemos maquinaria e implementos, distribuimos repuestos y damos mantenimiento a tu maquinaria, asesoría técnica para que tu explotación agrícola no se detenga.</p>
       <div class="hero-actions">
         <a href="#contacto" class="btn btn-primary">Solicitar información</a>
@@ -407,6 +414,15 @@
     </div>
   </div>
 </section>
+
+<ul class="cats" aria-label="Categorías principales">
+  <li><a href="repuestos.html#agricola"><img src="imagenes/cat-agricola.webp" width="240" height="240" alt="" loading="lazy"><span>Repuestos agrícolas</span></a></li>
+  <li><a href="repuestos.html#industrial"><img src="imagenes/cat-industrial.webp" width="240" height="240" alt="" loading="lazy"><span>Repuestos industriales</span></a></li>
+  <li><a href="repuestos.html#camioneria"><img src="imagenes/cat-camioneria.webp" width="240" height="240" alt="" loading="lazy"><span>Camionería</span></a></li>
+  <li><a href="servicios.html"><img src="imagenes/cat-servicios.webp" width="240" height="240" alt="" loading="lazy"><span>Servicio técnico</span></a></li>
+  <li><a href="maquinarias.html#jardinera"><img src="imagenes/cat-maquinarias.webp" width="240" height="240" alt="" loading="lazy"><span>Jardinería y solar</span></a></li>
+  <li><a href="maquinarias.html#pesca"><img src="imagenes/cat-pesca.webp" width="240" height="240" alt="" loading="lazy"><span>Pesca</span></a></li>
+</ul>
 
 <section class="servicios" id="servicios" data-reveal>
   <div class="wrap">
