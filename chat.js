@@ -10,11 +10,59 @@
   const chatFoot = chatPanel.querySelector('.chat-foot');
   const history = [];
   let sending = false;
+  const FINISH_LABEL = '✓ Finalizar y enviar conversación por correo';
 
-  chatFab.addEventListener('click', () => { chatPanel.classList.toggle('open'); hideGreeting(); });
+  const chatHead = chatPanel.querySelector('.chat-head');
+  const initialBody = chatBody.innerHTML;
+  let sent = false;
+
+  function resetChat() {
+    chatBody.innerHTML = initialBody;
+    history.length = 0;
+    const n = document.getElementById('chatName');
+    const e = document.getElementById('chatEmail');
+    if (n) n.value = '';
+    if (e) e.value = '';
+    chatInput.value = '';
+    const f = document.getElementById('chatFinish');
+    if (f) { f.disabled = false; f.textContent = FINISH_LABEL; }
+    sent = false;
+  }
+
+  function openChat() {
+    chatPanel.classList.add('open');
+    chatPanel.classList.remove('minimized');
+    chatFab.setAttribute('aria-expanded', 'true');
+    syncControls();
+    hideGreeting();
+  }
+
+  function closeChat() {
+    chatPanel.classList.remove('open', 'minimized', 'expanded');
+    chatFab.setAttribute('aria-expanded', 'false');
+    syncControls();
+    // si la persona ya envio sus datos, el chat queda limpio para la siguiente conversacion
+    if (sent) resetChat();
+  }
+
+  chatFab.setAttribute('aria-expanded', 'false');
+  chatFab.addEventListener('click', () => {
+    if (chatPanel.classList.contains('open')) closeChat(); else openChat();
+  });
 
   const style = document.createElement('style');
   style.textContent =
+    '.chat-head{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 10px 10px 18px;}' +
+    '.chat-title{flex:1; min-width:0;}' +
+    '.chat-controls{display:flex; gap:2px;}' +
+    '.chat-controls button{width:30px; height:30px; border:none; border-radius:8px; background:transparent; color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0;}' +
+    '.chat-controls button:hover,.chat-controls button:focus-visible{background:rgba(255,255,255,.2); outline:none;}' +
+    '.chat-controls svg{width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round;}' +
+    '.chat-panel.minimized .chat-body,.chat-panel.minimized .chat-info-bar,.chat-panel.minimized .chat-foot,.chat-panel.minimized .chat-finish-bar{display:none;}' +
+    '.chat-panel.minimized .chat-head{cursor:pointer;}' +
+    '.chat-panel.expanded{width:min(560px, calc(100vw - 40px));}' +
+    '.chat-panel.expanded .chat-body{max-height:min(58vh, 520px); font-size:14.5px;}' +
+    '@media(max-width:600px){.chat-panel.expanded{left:12px; right:12px; width:auto;} .chat-panel.expanded .chat-body{max-height:calc(100vh - 360px);}}' +
     '.chat-info-bar{display:flex; gap:6px; padding:0 18px 10px;}' +
     '.chat-info-bar input{flex:1; min-width:0; border:1px solid var(--borde,#DCEAE3); border-radius:8px; padding:7px 10px; font-size:12px; font-family:inherit;}' +
     '.chat-finish-bar{padding:8px 12px 12px; border-top:1px solid var(--borde,#DCEAE3);}' +
@@ -64,6 +112,58 @@
   setTimeout(showGreeting, 4000);
   setInterval(showGreeting, 18000);
 
+  const ICON_MIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>';
+  const ICON_EXPAND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+  const ICON_RESTORE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M3 21l7-7"/></svg>';
+  const ICON_CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+  const titleText = chatHead.textContent.trim() || 'ALDOAGRO — Chat';
+  chatHead.innerHTML = '';
+  const titleEl = document.createElement('span');
+  titleEl.className = 'chat-title';
+  titleEl.textContent = titleText;
+  const controls = document.createElement('div');
+  controls.className = 'chat-controls';
+
+  function makeBtn(label, icon, onClick) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', label);
+    b.title = label;
+    b.innerHTML = icon;
+    b.addEventListener('click', function (ev) { ev.stopPropagation(); onClick(); });
+    return b;
+  }
+
+  // mantiene los botones (icono y texto de ayuda) en sincronia con el estado real del panel
+  function syncControls() {
+    const mini = chatPanel.classList.contains('minimized');
+    const big = chatPanel.classList.contains('expanded');
+    btnMin.setAttribute('aria-label', mini ? 'Restaurar chat' : 'Minimizar chat');
+    btnMin.title = btnMin.getAttribute('aria-label');
+    btnExpand.innerHTML = big ? ICON_RESTORE : ICON_EXPAND;
+    btnExpand.setAttribute('aria-label', big ? 'Reducir chat' : 'Ampliar chat');
+    btnExpand.title = btnExpand.getAttribute('aria-label');
+  }
+  const btnMin = makeBtn('Minimizar chat', ICON_MIN, function () {
+    chatPanel.classList.toggle('minimized');
+    syncControls();
+  });
+  const btnExpand = makeBtn('Ampliar chat', ICON_EXPAND, function () {
+    chatPanel.classList.remove('minimized');
+    chatPanel.classList.toggle('expanded');
+    syncControls();
+    chatBody.scrollTop = chatBody.scrollHeight;
+  });
+  const btnClose = makeBtn('Cerrar chat', ICON_CLOSE, closeChat);
+  controls.append(btnMin, btnExpand, btnClose);
+  chatHead.append(titleEl, controls);
+
+  // minimizado: tocar la barra verde lo vuelve a abrir
+  chatHead.addEventListener('click', function () {
+    if (chatPanel.classList.contains('minimized')) { chatPanel.classList.remove('minimized'); syncControls(); }
+  });
+
   const infoBar = document.createElement('div');
   infoBar.className = 'chat-info-bar';
   infoBar.innerHTML =
@@ -73,7 +173,7 @@
 
   const finishBar = document.createElement('div');
   finishBar.className = 'chat-finish-bar';
-  finishBar.innerHTML = '<button type="button" id="chatFinish">✓ Finalizar y enviar conversación por correo</button>';
+  finishBar.innerHTML = '<button type="button" id="chatFinish">' + FINISH_LABEL + '</button>';
   chatPanel.appendChild(finishBar);
 
   function addBubble(text, who) {
@@ -169,6 +269,7 @@
       .then((result) => {
         if (result.ok) {
           chatFinish.textContent = '✓ Conversación enviada';
+          sent = true;
           addBubble('¡Listo! Te enviamos la conversación a nuestro equipo, en breve un técnico se contactará contigo.', 'bot');
         } else {
           chatFinish.disabled = false;
