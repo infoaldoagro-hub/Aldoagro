@@ -55,12 +55,51 @@ const CHAT_SYSTEM_PROMPT =
   "No inventes referencias, precios ni disponibilidad de stock que no estén en el catálogo. " +
   "No proceses pagos ni compras, solo das información y orientás al visitante.";
 
-function json(data, status) {
+function json(data, status, extraHeaders) {
   return new Response(JSON.stringify(data), {
     status: status || 200,
-    headers: { "content-type": "application/json; charset=utf-8" },
+    headers: Object.assign({
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store",
+      "x-content-type-options": "nosniff",
+    }, extraHeaders || {}),
   });
 }
+
+// Limite de peticiones por IP (en memoria del aislado: frena rafagas de abuso
+// sin necesidad de configuracion adicional en Cloudflare).
+const rateBuckets = new Map();
+function rateLimited(key, limit, windowMs) {
+  const now = Date.now();
+  if (rateBuckets.size > 2000) {
+    for (const [k, v] of rateBuckets) if (v.reset <= now) rateBuckets.delete(k);
+  }
+  let b = rateBuckets.get(key);
+  if (!b || b.reset <= now) {
+    b = { count: 0, reset: now + windowMs };
+    rateBuckets.set(key, b);
+  }
+  b.count++;
+  return b.count > limit;
+}
+
+// Solo se aceptan peticiones que vienen de la propia pagina (bloquea que otro
+// sitio web use nuestras APIs desde el navegador de un visitante).
+function sameOriginRequest(request, url) {
+  const origin = request.headers.get("Origin");
+  if (origin) {
+    try {
+      if (new URL(origin).host !== url.host) return false;
+    } catch (err) {
+      return false;
+    }
+  }
+  const site = request.headers.get("Sec-Fetch-Site");
+  if (site && site !== "same-origin" && site !== "none") return false;
+  return true;
+}
+
+const EMAIL_RE = /^[^\s@<>"',;:]+@[^\s@<>"',;:]+\.[^\s@<>"',;:]{2,}$/;
 
 function escapeHeader(str) {
   return String(str).replace(/[\r\n]/g, " ").slice(0, 300);
@@ -84,19 +123,43 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
+    const isApi = url.pathname === "/api/contacto" || url.pathname === "/api/chat";
+    if (isApi) {
+      if (request.method !== "POST") {
+        return json({ ok: false, error: "method_not_allowed" }, 405, { allow: "POST" });
+      }
+      if (!sameOriginRequest(request, url)) {
+        return json({ ok: false, error: "forbidden" }, 403);
+      }
+      const declared = parseInt(request.headers.get("content-length") || "0", 10);
+      if (declared > 50000) {
+        return json({ ok: false, error: "payload_too_large" }, 413);
+      }
+      const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+      const tooMany = url.pathname === "/api/contacto"
+        ? rateLimited("c:" + ip, 5, 10 * 60 * 1000)
+        : rateLimited("a:" + ip, 30, 10 * 60 * 1000);
+      if (tooMany) {
+        return json({ ok: false, error: "rate_limited" }, 429, { "retry-after": "600" });
+      }
+    }
+
     if (request.method === "POST" && url.pathname === "/api/contacto") {
       let nombre, email, mensaje;
       try {
         const data = await request.formData();
-        nombre = (data.get("nombre") || "").toString().trim();
+        nombre = (data.get("nombre") || "").toString().trim().slice(0, 100);
         email = (data.get("email") || "").toString().trim();
-        mensaje = (data.get("mensaje") || "").toString().trim();
+        mensaje = (data.get("mensaje") || "").toString().trim().slice(0, 8000);
       } catch (err) {
         return json({ ok: false, error: "invalid_form" }, 400);
       }
 
       if (!nombre || !email || !mensaje) {
         return json({ ok: false, error: "missing_fields" }, 400);
+      }
+      if (email.length > 150 || !EMAIL_RE.test(email)) {
+        return json({ ok: false, error: "invalid_email" }, 400);
       }
 
       const subject = encodeSubject(escapeHeader("Nuevo mensaje de contacto - " + nombre));
@@ -120,7 +183,8 @@ export default {
         await env.SEB.send(msg);
         return json({ ok: true });
       } catch (err) {
-        return json({ ok: false, error: "send_failed", detail: String(err) }, 502);
+        console.error("send_failed", String(err));
+        return json({ ok: false, error: "send_failed" }, 502);
       }
     }
 
@@ -158,7 +222,8 @@ export default {
         if (!reply) throw new Error("empty_response");
         return json({ ok: true, reply: reply });
       } catch (err) {
-        return json({ ok: false, error: "ai_failed", detail: String(err) }, 502);
+        console.error("ai_failed", String(err));
+        return json({ ok: false, error: "ai_failed" }, 502);
       }
     }
 
@@ -169,15 +234,22 @@ export default {
     response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
     response.headers.set("Permissions-Policy", "geolocation=(), microphone=(), camera=()");
     response.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+    response.headers.set("Cross-Origin-Opener-Policy", "same-origin");
+    response.headers.set("X-Permitted-Cross-Domain-Policies", "none");
     response.headers.set(
       "Content-Security-Policy",
       "default-src 'self'; " +
         "script-src 'self' 'unsafe-inline'; " +
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
         "font-src 'self' https://fonts.gstatic.com; " +
-        "img-src 'self' data: https:; " +
+        "img-src 'self' data:; " +
         "frame-src https://www.youtube-nocookie.com https://www.google.com; " +
-        "connect-src 'self'"
+        "connect-src 'self'; " +
+        "object-src 'none'; " +
+        "base-uri 'self'; " +
+        "form-action 'self'; " +
+        "frame-ancestors 'self'; " +
+        "upgrade-insecure-requests"
     );
     return response;
   },
