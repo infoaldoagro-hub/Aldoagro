@@ -123,6 +123,14 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
+    // Una sola direccion oficial: aldoagro.com -> www.aldoagro.com (redireccion permanente)
+    if (url.hostname === "aldoagro.com") {
+      url.hostname = "www.aldoagro.com";
+      url.protocol = "https:";
+      const isRead = request.method === "GET" || request.method === "HEAD";
+      return Response.redirect(url.toString(), isRead ? 301 : 308);
+    }
+
     const isApi = url.pathname === "/api/contacto" || url.pathname === "/api/chat";
     if (isApi) {
       if (request.method !== "POST") {
