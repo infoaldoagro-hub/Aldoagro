@@ -1,6 +1,26 @@
 ﻿<!DOCTYPE html>
 <html lang="es">
 <head>
+<meta charset="UTF-8">
+<!-- Consentimiento de cookies (Google Consent Mode v2): pide permiso en Europa, Reino Unido y Suiza -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  (function(){
+    var s = '';
+    try { s = localStorage.getItem('aldoagro_cookies') || ''; } catch (e) {}
+    function def(v, region){
+      var o = { analytics_storage: v, ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', wait_for_update: 500 };
+      if (region) o.region = region;
+      gtag('consent', 'default', o);
+    }
+    if (s === 'granted' || s === 'denied') { def(s); }
+    else {
+      def('denied', ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH']);
+      def('granted');
+    }
+  })();
+</script>
 <!-- Google tag (Google Analytics) -->
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TMJ3R35N"></script>
 <script>
@@ -8,7 +28,6 @@
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
 </script>
-<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Repuestos — ALDOAGRO</title>
 <meta name="description" content="Catálogo de repuestos para maquinaria agrícola, industrial y camionería. Stock permanente y envíos rápidos.">
@@ -1036,6 +1055,7 @@
 <script src="cart.js"></script>
 <script src="contact.js"></script>
 <script src="chat.js"></script>
+<script src="consent.js" defer></script>
 <script>
   document.querySelectorAll('.mobile-panel a').forEach(a => {
     a.addEventListener('click', () => document.getElementById('mobilePanel').classList.remove('open'));
