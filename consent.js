@@ -53,7 +53,7 @@
     b.setAttribute('aria-label', 'Aviso de cookies');
     b.innerHTML =
       '<strong>Cookies de análisis</strong>' +
-      '<p>Usamos cookies de análisis (Google Analytics) para saber cómo se usa el sitio y mejorarlo. No usamos cookies de publicidad. Puedes aceptar o rechazar, y cambiarlo cuando quieras.</p>' +
+      '<p>Usamos cookies de análisis (Google Analytics) para saber cómo se usa el sitio y mejorarlo. No usamos cookies de publicidad. Puedes aceptar o rechazar, y cambiarlo cuando quieras. <a href="privacidad.html" style="color:#115C3C; font-weight:600; text-decoration:underline;">Política de privacidad</a></p>' +
       '<div class="ck-row">' +
       '<button type="button" class="ck-btn ck-no" id="ckNo">Rechazar</button>' +
       '<button type="button" class="ck-btn ck-ok" id="ckOk">Aceptar</button>' +
@@ -75,6 +75,13 @@
     btn.textContent = 'Preferencias de cookies';
     btn.addEventListener('click', showBanner);
     p.appendChild(btn);
+    var sep = document.createTextNode(' · ');
+    var pl = document.createElement('a');
+    pl.href = 'privacidad.html';
+    pl.className = 'ck-link';
+    pl.textContent = 'Política de privacidad';
+    p.appendChild(sep);
+    p.appendChild(pl);
     bottom.appendChild(p);
   }
 
